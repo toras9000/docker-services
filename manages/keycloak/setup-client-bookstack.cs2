@@ -1,0 +1,80 @@
+#!/usr/bin/env -S dotnet run --file
+#:package Schick.Keycloak.RestApiClient@26.8.2
+#:package Kokuban@0.2.0
+#:package Lestaly.General@0.151.0
+#:include .keylocak-manage.cs
+#:include ../_ops/.bookstack-context.cs
+using FS.Keycloak.RestApiClient.Api;
+using FS.Keycloak.RestApiClient.Authentication.ClientFactory;
+using FS.Keycloak.RestApiClient.ClientFactory;
+using FS.Keycloak.RestApiClient.Model;
+using Lestaly;
+
+var settings = new
+{
+    Realm = new RealmRepresentation
+    {
+        Realm = "myserver",
+        Enabled = true,
+    },
+
+    Client = new ClientRepresentation()
+    {
+        Id = "BookStackClient",
+        RootUrl = "https://bookstack.myserver.home",
+        BaseUrl = "https://bookstack.myserver.home",
+        RedirectUris = ["https://bookstack.myserver.home/*"],
+        StandardFlowEnabled = true,
+    },
+
+    EnvFile = ThisSource.RelativeFile("../bookstack/.bookstack.env"),
+};
+
+return await Paved.ProceedAsync(async () =>
+{
+    using var signal = new SignalCancellationPeriod();
+
+    var keycloak = new KeycloakService();
+    using var http = AuthenticationHttpClientFactory.Create(keycloak.Credential);
+    using var realmsApi = ApiClientFactory.Create<RealmsAdminApi>(http);
+    using var clientApi = ApiClientFactory.Create<ClientsApi>(http);
+
+    Console.WriteLine($"Setup Realm: {settings.Realm.Realm}");
+    var realm = (await realmsApi.GetAsync(cancellationToken: signal.Token)).FirstOrDefault(r => r.Realm == settings.Realm.Realm);
+    if (realm == null)
+    {
+        await realmsApi.PostAsync(settings.Realm, cancellationToken: signal.Token);
+        realm = await realmsApi.GetAsync(settings.Realm.Realm, cancellationToken: signal.Token);
+        Console.WriteLine(".. Created");
+    }
+    else
+    {
+        Console.WriteLine(".. Already exists");
+    }
+
+    Console.WriteLine($"Setup Client: {settings.Client.Id}");
+    var client = (await clientApi.GetClientsAsync(settings.Realm.Realm, settings.Client.Id, cancellationToken: signal.Token)).FirstOrDefault();
+    if (client == null)
+    {
+        await clientApi.PostClientsAsync(settings.Realm.Realm, settings.Client, cancellationToken: signal.Token);
+        client = (await clientApi.GetClientsAsync(settings.Realm.Realm, settings.Client.Id, cancellationToken: signal.Token)).First();
+        Console.WriteLine(".. Created");
+    }
+    else
+    {
+        Console.WriteLine(".. Already exists");
+    }
+
+    Console.WriteLine("Save auth");
+    await BookStackContext.SaveOidcClientAsync(
+        new(
+            Discover: new($"https://keycloak.myserver.home/realms/{settings.Realm.Realm}/.well-known/openid-configuration"),
+            Authority: new($"https://keycloak.myserver.home/realms/{settings.Realm.Realm}"),
+            ClientId: client.Id,
+            ClientSecret: client.Secret
+        ),
+        signal.Token
+    );
+    Console.WriteLine(".. Saved");
+});
+

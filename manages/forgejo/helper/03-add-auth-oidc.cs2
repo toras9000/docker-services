@@ -1,0 +1,52 @@
+#!/usr/bin/env -S dotnet run --file
+#:package AngleSharp@1.11.3
+#:package Lestaly.General@0.151.0
+#:package Kokuban@0.2.0
+#:include ../../_ops/.forgejo-context.cs
+using Lestaly;
+using Lestaly.Cx;
+
+var settings = new
+{
+    ComposeFile = ThisSource.RelativeFile("../compose.yml"),
+
+    Auth = new
+    {
+        Name = "myserver-oidc",
+    },
+};
+
+return await Paved.ProceedAsync(async () =>
+{
+    using var signal = new SignalCancellationPeriod();
+
+    Console.WriteLine("Check auth list");
+    var authList = await "docker".args(
+        "compose", "--file", settings.ComposeFile, "exec", "-u", "1000", "app",
+        "forgejo", "admin", "auth", "list",
+        "--pad-char", "\t"
+    ).silent().result().success().output();
+
+    var authNames = authList.AsTextLines().Select(e => e.Split('\t', StringSplitOptions.TrimEntries).Skip(1).FirstOrDefault());
+    if (authNames.Contains(settings.Auth.Name))
+    {
+        Console.WriteLine(".. Already exists");
+        return;
+    }
+
+    Console.WriteLine("Load auth");
+    var oidc = await ForgejoContext.LoadOidcClientAsync(signal.Token);
+
+    Console.WriteLine("Add LDAP auth");
+    await "docker".args(
+        "compose", "--file", settings.ComposeFile, "exec", "-u", "1000", "app",
+        "forgejo", "admin", "auth", "add-oauth",
+        "--name", settings.Auth.Name,
+        "--provider", "openidConnect",
+        "--key", oidc.ClientId,
+        "--secret", oidc.ClientSecret,
+        "--auto-discover-url", oidc.Discover
+    ).echo().result().success().output();
+
+    Console.WriteLine("OIDC auth addtion completed.");
+});

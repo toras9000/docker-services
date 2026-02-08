@@ -1,0 +1,47 @@
+#!/usr/bin/env -S dotnet run --file
+#:package AngleSharp@1.11.3
+#:package Lestaly.General@0.151.0
+#:package Kokuban@0.2.0
+#:property PublishAot=false
+#:include ../../_ops/.bookstack-context.cs
+using System.Text.Json;
+using Lestaly;
+using Lestaly.Cx;
+
+var settings = new
+{
+    ComposeFile = ThisSource.RelativeFile("../compose.yml"),
+
+    Token = new
+    {
+        Name = "test-setup-token",
+        Email = "admin@admin.com",
+    },
+};
+
+return await Paved.ProceedAsync(async () =>
+{
+    try
+    {
+        Console.WriteLine("Generate token");
+        var genOutput = await "docker".args(
+            "compose", "--file", settings.ComposeFile, "exec", "-w", "/app/www", "app",
+            "php", "artisan", "bookstack:generate-api-token",
+            "--name", settings.Token.Name,
+            "--email", settings.Token.Email,
+            "--format=json"
+        ).silent().result().success().output(trim: true);
+
+        var apiGen = JsonSerializer.Deserialize<ApiGeneration>(genOutput) ?? throw new Exception();
+
+        Console.WriteLine("Save token");
+        await BookStackContext.SaveAdminTokenAsync(new(apiGen.token_id, apiGen.token_secret));
+        Console.WriteLine(".. API token generation completed.");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Error: {ex.Message}");
+    }
+});
+
+record ApiGeneration(string token_id, string token_secret);

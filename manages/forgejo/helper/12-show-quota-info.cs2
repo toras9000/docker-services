@@ -1,0 +1,72 @@
+#!/usr/bin/env -S dotnet run --file
+#:package ForgejoApiClient@17.0.0-rev.3
+#:package Kokuban@0.2.0
+#:package Lestaly.General@0.151.0
+#:include ../../_ops/.forgejo-context.cs
+using ForgejoApiClient;
+using Kokuban;
+using Lestaly;
+
+var settings = new
+{
+    ServiceURL = new Uri("http://forgejo.myserver.home"),
+
+    Targets = new[]
+    {
+        "forgejo-admin",
+    },
+};
+
+return await Paved.ProceedAsync(async () =>
+{
+    using var signal = new SignalCancellationPeriod();
+
+    Console.WriteLine("Service URL");
+    Console.WriteLine($"  {Poster.Link[settings.ServiceURL.AbsoluteUri]}");
+    Console.WriteLine();
+
+    Console.WriteLine("Load API token");
+    var apiAccess = await ForgejoContext.LoadAdminTokenAsync(signal.Token);
+
+    Console.WriteLine("Create API client");
+    using var forgejo = new ForgejoClient(settings.ServiceURL, apiAccess.Token);
+
+    Console.WriteLine("Get quota info");
+    foreach (var name in settings.Targets)
+    {
+        try
+        {
+            Console.WriteLine($"User={name}");
+            var info = await forgejo.Admin.GetUserQuotaRuleAsync(name, signal.Token);
+            Console.WriteLine($"  Used:");
+            Console.WriteLine($"    git.LFS={info.used?.size?.git?.LFS}");
+            Console.WriteLine($"    repo.public={info.used?.size?.repos?.@public}");
+            Console.WriteLine($"    repo.private={info.used?.size?.repos?.@private}");
+            Console.WriteLine($"    assets.artifacts={info.used?.size?.assets?.artifacts}");
+            Console.WriteLine($"    assets.attachments.issues={info.used?.size?.assets?.attachments?.issues}");
+            Console.WriteLine($"    assets.attachments.releases={info.used?.size?.assets?.attachments?.releases}");
+            Console.WriteLine($"    assets.packages.all={info.used?.size?.assets?.packages?.all}");
+            Console.WriteLine($"  Quota:");
+            if (0 < info.groups?.Count)
+            {
+                foreach (var group in info.groups)
+                {
+                    Console.WriteLine($"    Group={group.name}");
+                    foreach (var rule in group.rules ?? [])
+                    {
+                        Console.WriteLine($"      Rule={rule.name}, Limit={rule.limit?.ToHumanize()}, Subjects={rule.subjects?.JoinString(";")}");
+                    }
+                }
+            }
+            else
+            {
+                Console.WriteLine($"    No quota rules");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(Chalk.Red[$".. {ex.Message}"]);
+        }
+        Console.WriteLine();
+    }
+});

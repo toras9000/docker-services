@@ -1,0 +1,57 @@
+#!/usr/bin/env -S dotnet run --file
+#:package ForgejoApiClient@17.0.0-rev.3
+#:package Kokuban@0.2.0
+#:package Lestaly.General@0.151.0
+#:include ../../_ops/.forgejo-context.cs
+using ForgejoApiClient;
+using ForgejoApiClient.Api;
+using Kokuban;
+using Lestaly;
+
+var settings = new
+{
+    ServiceURL = new Uri("http://forgejo.myserver.home"),
+
+    Quota = new
+    {
+        GroupName = "default-quota",
+        Rules = new CreateQuotaRuleOptions[]
+        {
+            new(name: "default-git-limit",          limit:  8 * 1024 * 1024 * 1024L, subjects: ["size:git:all"]),
+            new(name: "default-repos-limit",        limit:  8 * 1024 * 1024 * 1024L, subjects: ["size:repos:all"]),
+            new(name: "default-artifacts-limit",    limit:  2 * 1024 * 1024 * 1024L, subjects: ["size:assets:artifacts"]),
+            new(name: "default-attachments-limit",  limit:  2 * 1024 * 1024 * 1024L, subjects: ["size:assets:attachments:all"]),
+            new(name: "default-packages-limit",     limit: 16 * 1024 * 1024 * 1024L, subjects: ["size:assets:packages:all"]),
+        },
+    },
+};
+
+return await Paved.ProceedAsync(async () =>
+{
+    using var signal = new SignalCancellationPeriod();
+
+    Console.WriteLine("Service URL");
+    Console.WriteLine($"  {Poster.Link[settings.ServiceURL.AbsoluteUri]}");
+    Console.WriteLine();
+
+    Console.WriteLine("Load token");
+    var apiAccess = await ForgejoContext.LoadAdminTokenAsync(signal.Token);
+
+    Console.WriteLine("Generate API client");
+    using var forgejo = new ForgejoClient(settings.ServiceURL, apiAccess.Token);
+
+    Console.WriteLine("Check group exists");
+    try
+    {
+        await forgejo.Admin.GetQuotaGroupAsync(settings.Quota.GroupName, signal.Token);
+        Console.WriteLine(".. Already exists");
+        return;
+    }
+    catch { }
+
+    Console.WriteLine("Create quota group");
+    var options = new CreateQuotaGroupOptions(name: settings.Quota.GroupName, rules: settings.Quota.Rules);
+    await forgejo.Admin.CreateQuotaGroupAsync(options, signal.Token);
+
+    Console.WriteLine(Chalk.Green["Successful"]);
+});

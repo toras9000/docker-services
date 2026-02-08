@@ -1,0 +1,23 @@
+#!/usr/bin/env -S dotnet run --file
+#:package Kokuban@0.2.0
+#:package Lestaly.General@0.151.0
+#:include .target-composes.cs
+using Lestaly;
+using Lestaly.Cx;
+
+return await Paved.ProceedAsync(async () =>
+{
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("C0-prepare-networks.cs2")).result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("C0-prepare-volumes.cs2")).result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("C0-prepare-certs.cs2")).result().success();
+
+    var endpoints = new List<ServiceEndpoint>();
+    var manage = new ManageServices(ThisSource.Directory());
+    foreach (var info in manage.GetContainers())
+    {
+        Console.WriteLine($">{info.Compose.File.Directory?.Name}");
+        await "docker".args(["compose", "--file", info.Compose.File, "up", "-d", .. info.Compose.UpArgs ?? []]).result().success();
+
+        if (info.Endpoints != null) endpoints.AddRange(info.Endpoints);
+    }
+});

@@ -1,0 +1,29 @@
+#!/usr/bin/env -S dotnet run --file
+#:package Lestaly.General@0.151.0
+#:include ../_scripts/.target-composes.cs
+using Lestaly;
+using Lestaly.Cx;
+
+return await Paved.ProceedAsync(noPause: true, async () =>
+{
+    Console.WriteLine("Create server cert");
+    var manage = new ManageServices(ThisSource.Directory("../_scripts"));
+    string[] hosts =
+    [
+        "myserver.home",
+        .. manage.GetContainers().SelectMany(s => s.Hosts ?? [])
+    ];
+    var composeFile = ThisSource.RelativeFile("compose.yml");
+    await "docker".args([
+        "compose",
+            "--file", composeFile,
+        "exec", "app", "certbot", "certonly",
+            "--non-interactive",
+            "--standalone",
+            "--server", "https://ca.myserver.home/acme/acme/directory",
+            "--preferred-challenges", "http",
+            "--cert-name", "myserver.home",
+            .. hosts.SelectMany(h => new[]{ "--domains", h, })
+    ]).result().success();
+});
+

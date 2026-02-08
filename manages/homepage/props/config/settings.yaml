@@ -1,0 +1,42 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/settings/
+
+disableUpdateCheck: true
+
+logpath: /app/logs
+
+background:
+  image: https://unsplash.com/photos/uj-w-v7OFT4/download?force=true&w=1920
+  saturate: 90
+  brightness: 60
+  opacity: 50
+
+cardBlur: lg
+theme: dark
+color: slate
+
+headerStyle: underlined
+cardStyle: hairline
+blockStyle: refined
+statusStyle: "dot"
+
+useEqualHeights: true
+
+layout:
+  Data & Knowledge:
+    style: row
+    columns: 4
+    header: true
+  Utilities:
+    style: row
+    columns: 4
+    header: true
+  Others:
+    header: false
+    style: row
+    columns: 4
+    Identity:
+      header: true
+    Analytics:
+      header: true

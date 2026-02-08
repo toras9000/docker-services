@@ -1,0 +1,38 @@
+#!/usr/bin/env -S dotnet run --file
+#:package Lestaly.General@0.151.0
+using Lestaly;
+using Lestaly.Cx;
+
+return await Paved.ProceedAsync(async () =>
+{
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("./X0-delete-all-services.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("./C1-start-composes.cs2"), "--", "--no-pause").echo().result().success();
+
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../ldap/helper/01-add-memberof.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../ldap/helper/02-config-replace-access.cs2"), "--", "--no-pause").echo().result().success();
+
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../keycloak/setup-federation-ldap.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../keycloak/setup-client-vaultwarden.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../keycloak/setup-client-forgejo.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../keycloak/setup-client-bookstack.cs2"), "--", "--no-pause").echo().result().success();
+
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../forgejo/helper/01-initial-setup.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../forgejo/helper/03-add-auth-oidc.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../forgejo/helper/10-generate-api-token.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../forgejo/helper/11-create-default-quota-group.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../forgejo-runner/helper/setup-global-runner.cs2"), "--", "--no-pause", "--no-interact").echo().result().success();
+
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../bookstack/helper/@install-modules.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../bookstack/helper/@generate-api-token.cs2"), "--", "--no-pause").echo().result().success();
+
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../vaultwarden/helper/@create-env.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../bookstack/helper/@create-env.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../homepage/helper/@create-env.cs2"), "--", "--no-pause").echo().result().success();
+
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../vaultwarden/helper/@restart-app.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../forgejo/helper/@restart-app.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../bookstack/helper/@restart-app.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../homepage/helper/@restart-app.cs2"), "--", "--no-pause").echo().result().success();
+
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("./U0-show-services.cs2"), "--", "--no-pause").echo().result().success();
+});

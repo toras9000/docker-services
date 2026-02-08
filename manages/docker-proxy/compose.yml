@@ -1,0 +1,27 @@
+name: docker-services-docker-proxy
+
+networks:
+  composes-frontend:
+    external: true
+
+services:
+  proxy:
+    image: tecnativa/docker-socket-proxy
+    restart: unless-stopped
+    privileged: 'true'
+    networks:
+      composes-frontend:
+        aliases:
+          - docker-proxy-container
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        read_only: true
+        bind:
+          create_host_path: false
+    environment:
+      - CONTAINERS=1 # Allow access to viewing containers
+      - SERVICES=1 # Allow access to viewing services (necessary when using Docker Swarm)
+      - TASKS=1 # Allow access to viewing tasks (necessary when using Docker Swarm)
+      - POST=0 # Disallow any POST operations (effectively read-only)

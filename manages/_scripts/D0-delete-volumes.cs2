@@ -1,0 +1,27 @@
+#!/usr/bin/env -S dotnet run --file
+#:package Kokuban@0.2.0
+#:package Lestaly.General@0.151.0
+#:include .target-composes.cs
+using Lestaly;
+using Lestaly.Cx;
+
+return await Paved.ProceedAsync(async () =>
+{
+    Console.WriteLine($"Delete volumes");
+    var manage = new ManageServices(ThisSource.Directory());
+    foreach (var name in manage.GetDockerVolumeNames())
+    {
+        var vollist = await "docker".args("volume", "ls", "--filter", $"name={name}", "--format", "{{.Name}}").silent().result().output();
+        var volumes = vollist.AsTextLines().DropWhite().ToArray();
+        var exists = volumes.Contains(name);
+        if (exists)
+        {
+            Console.Write(" ");
+            var result = await "docker".args(["volume", "rm", name]).result();
+            if (result.ExitCode != 0)
+            {
+                Console.WriteLine($".. Failed");
+            }
+        }
+    }
+});

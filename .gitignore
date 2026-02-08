@@ -1,0 +1,9 @@
+﻿volumes
+manages/_ops/*.bin
+manages/step-ca/props/step
+manages/proxy/props/certs
+manages/forgejo-runner/props/services
+manages/vaultwarden/.vaultwarden.env
+manages/bookstack/.bookstack.env
+manages/homepage/props/logs
+manages/homepage/.homepage-bridge.env

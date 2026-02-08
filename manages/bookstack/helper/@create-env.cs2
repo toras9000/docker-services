@@ -1,0 +1,34 @@
+#!/usr/bin/env -S dotnet run --file
+#:package Kokuban@0.2.0
+#:package Lestaly.General@0.151.0
+#:include ../../_ops/.bookstack-context.cs
+using Lestaly;
+
+var settings = new
+{
+    EnvFile = ThisSource.RelativeFile("../.bookstack.env"),
+};
+
+return await Paved.ProceedAsync(async () =>
+{
+    using var signal = new SignalCancellationPeriod();
+
+    Console.WriteLine("Load auth");
+    var oidc = await BookStackContext.LoadOidcClientAsync(signal.Token);
+
+    Console.WriteLine("Create env");
+    await settings.EnvFile.WriteAllTextAsync($"""
+    AUTH_METHOD=oidc
+    AUTH_AUTO_INITIATE=false
+    OIDC_NAME=Keycloak
+    OIDC_CLIENT_ID={oidc.ClientId}
+    OIDC_CLIENT_SECRET={oidc.ClientSecret}
+    OIDC_ISSUER={oidc.Authority}
+    OIDC_ISSUER_DISCOVER=true
+    OIDC_END_SESSION_ENDPOINT=true
+    OIDC_DISPLAY_NAME_CLAIMS=name
+    OIDC_EXTERNAL_ID_CLAIM=sub
+    """);
+    Console.WriteLine(".. Created");
+});
+

@@ -1,0 +1,33 @@
+#!/usr/bin/env -S dotnet run --file
+#:package Kokuban@0.2.0
+#:package Lestaly.General@0.151.0
+#:include ../../_ops/.vaultwarden-context.cs
+using Lestaly;
+
+var settings = new
+{
+    EnvFile = ThisSource.RelativeFile("../.vaultwarden.env"),
+};
+
+return await Paved.ProceedAsync(async () =>
+{
+    using var signal = new SignalCancellationPeriod();
+
+    Console.WriteLine("Load auth");
+    var oidc = await VaultwardenContext.LoadOidcClientAsync(signal.Token);
+
+    Console.WriteLine("Create env");
+    await settings.EnvFile.WriteAllTextAsync($"""
+    SSO_ENABLED=true
+    SSO_ONLY=true
+    SSO_SIGNUPS_MATCH_EMAIL=false
+    SSO_ALLOW_UNKNOWN_EMAIL_VERIFICATION=false
+    SSO_AUTHORITY={oidc.Authority}
+    SSO_SCOPES="email profile offline_access"
+    SSO_CLIENT_ID={oidc.ClientId}
+    SSO_CLIENT_SECRET={oidc.ClientSecret}
+    SSO_AUTH_ONLY_NOT_SESSION=true
+    """);
+    Console.WriteLine(".. Created");
+});
+

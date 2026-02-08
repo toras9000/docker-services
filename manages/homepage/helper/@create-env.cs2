@@ -1,0 +1,29 @@
+#!/usr/bin/env -S dotnet run --file
+#:package Kokuban@0.2.0
+#:package Lestaly.General@0.151.0
+#:include ../../_ops/.forgejo-context.cs
+#:include ../../_ops/.bookstack-context.cs
+using Lestaly;
+
+var settings = new
+{
+    EnvFile = ThisSource.RelativeFile("../.homepage-bridge.env"),
+};
+
+return await Paved.ProceedAsync(async () =>
+{
+    using var signal = new SignalCancellationPeriod();
+
+    Console.WriteLine("Load tokens");
+    var forgejoToken = await ForgejoContext.LoadAdminTokenAsync(signal.Token);
+    var bookstackToken = await BookStackContext.LoadAdminTokenAsync(signal.Token);
+
+    Console.WriteLine("Create env");
+    await settings.EnvFile.WriteAllTextAsync($"""
+    AppConfig__Forgejo__Token={forgejoToken.Token}
+    AppConfig__BookStack__TokenID={bookstackToken.ID}
+    AppConfig__BookStack__TokenSecret={bookstackToken.Secret}
+    """);
+    Console.WriteLine(".. Created");
+});
+

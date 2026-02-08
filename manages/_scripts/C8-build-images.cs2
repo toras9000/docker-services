@@ -1,0 +1,15 @@
+#!/usr/bin/env -S dotnet run --file
+#:package Lestaly.General@0.151.0
+#:include .target-composes.cs
+using Lestaly;
+using Lestaly.Cx;
+
+return await Paved.ProceedAsync(async () =>
+{
+    var manage = new ManageServices(ThisSource.Directory());
+    foreach (var info in manage.GetContainers().Reverse())
+    {
+        Console.WriteLine($">{info.Compose.File.Directory?.Name}");
+        await "docker".args("compose", "--file", info.Compose.File, "build", "--pull");
+    }
+});

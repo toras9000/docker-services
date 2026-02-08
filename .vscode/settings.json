@@ -1,0 +1,23 @@
+{
+    "dotnet.projects.enableFileBasedPrograms": true,
+    "dotnet.server.useOmnisharp": false,
+    "files.associations": {
+        "*.cs1": "csharp",
+        "*.cs2": "csharp",
+    },
+    "json.schemas": [
+        {
+            "fileMatch": [
+                "*.jsonc"
+            ],
+            "schema": {
+                "allowTrailingCommas": true,
+            },
+        },
+    ],
+    "yaml.schemas": {
+        "https://www.schemastore.org/any.json": [
+            "**/homepage/**/*.yaml"
+        ],
+    },
+}
