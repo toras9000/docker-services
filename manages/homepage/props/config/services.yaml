@@ -1,0 +1,82 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/services/
+
+- Data & Knowledge:
+  - Forgejo:
+      href: https://forgejo.myserver.home
+      description: Git Repositories & CI/CD
+      icon: forgejo.svg
+      server: docker-proxy
+      container: docker-services-forgejo-app-1
+      showStats: true
+  - BookStack:
+      href: https://bookstack.myserver.home
+      description: Knowledge Base
+      icon: bookstack.svg
+      server: docker-proxy
+      container: docker-services-bookstack-app-1
+      showStats: true
+  - Nextcloud:
+      href: https://nextcloud.myserver.home
+      description: Cloud Storage
+      icon: nextcloud.svg
+      server: docker-proxy
+      container: docker-services-nextcloud-app-1
+      showStats: true
+  - Vaultwarden:
+      href: https://vaultwarden.myserver.home
+      description: Password & Secrets Manager
+      icon: vaultwarden.svg
+      server: docker-proxy
+      container: docker-services-vaultwarden-app-1
+      showStats: true
+
+- Utilities:
+  - IT-Tools:
+      href: https://it-tools.myserver.home
+      description: Developer Utilities Collection
+      icon: it-tools.svg
+      server: docker-proxy
+      container: docker-services-it-tools-app-1
+      showStats: true
+  - Mini QR:
+      href: https://mini-qr.myserver.home
+      description: Simple QR Code Generator
+      icon: https://mini-qr.toras.home/favicon.svg
+      server: docker-proxy
+      container: docker-services-mini-qr-app-1
+      showStats: true
+  - Mermaid:
+      href: https://mermaid-editor.myserver.home
+      description: Diagram & Flowchart Editor
+      icon: mermaid.svg
+      server: docker-proxy
+      container: docker-services-mermaid-ink-1
+      showStats: true
+  - UpSnap:
+      href: https://upsnap.myserver.home
+      description: Wake-on-LAN Network Tool
+      icon: upsnap.svg
+      server: docker-proxy
+      container: docker-services-upsnap-app-1
+      showStats: true
+
+- Others:
+  - Identity:
+    - Keycloak:
+        href: https://keycloak.myserver.home
+        description: Identity & Access Management
+        icon: keycloak.svg
+        server: docker-proxy
+        container: docker-services-keycloak-app-1
+        showStats: true
+  
+  - Analytics:
+    - GoAccess:
+        href: https://goaccess.myserver.home
+        description: Real-time Web Log Analyzer
+        icon: goaccess.svg
+        server: docker-proxy
+        container: docker-services-proxy-analyzer-1
+        showStats: true

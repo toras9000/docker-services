@@ -1,0 +1,12 @@
+#footer > #version {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+#footer > #version::before {
+  content: "Background: Photo by Jeremy Bishop on Unsplash";
+  font-size: 0.75rem;
+  opacity: 0.7;
+}

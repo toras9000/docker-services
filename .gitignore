@@ -1,0 +1,8 @@
+﻿volumes
+manages/forgejo/helper/.auth-token
+manages/step-ca/props/step
+manages/proxy/props/certs
+manages/forgejo/.oidc.json
+manages/forgejo-runner/props/services
+manages/vaultwarden/.vaultwarden.env
+manages/homepage/props/logs

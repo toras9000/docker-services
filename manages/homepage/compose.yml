@@ -1,0 +1,44 @@
+name: docker-services-homepage
+
+networks:
+  composes-frontend:
+    external: true
+
+services:
+  app:
+    image: ghcr.io/gethomepage/homepage:latest
+    restart: unless-stopped
+    networks:
+      composes-frontend:
+        aliases:
+          - homepage-app-container
+    command: sh -c "
+          cat /work/certs/ca/root_ca.crt >> /etc/ssl/certs/ca-certificates.crt
+       && node server.js
+      "
+    volumes:
+      - type: bind
+        source: ../step-ca/props/step/certs
+        target: /work/certs/ca
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./props/config
+        target: /app/config
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./props/logs
+        target: /app/logs
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /sys
+        target: /sys
+        read_only: true
+        bind:
+          create_host_path: false
+    environment:
+      - HOMEPAGE_ALLOWED_HOSTS=homepage.myserver.home

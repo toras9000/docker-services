@@ -1,0 +1,14 @@
+#!/usr/bin/env -S dotnet run --file
+#:package Lestaly.General@0.151.0
+using Lestaly;
+using Lestaly.Cx;
+
+return await Paved.ProceedAsync(async () =>
+{
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("./C2-stop-composes.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("./D0-delete-volumes.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("./D0-delete-images.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("../forgejo-runner/helper/cleanup.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("./C1-start-composes.cs2"), "--", "--no-pause").echo().result().success();
+    await "dotnet".args("run", "--file", ThisSource.RelativeFile("./X1-init-apps.cs2"), "--", "--no-pause").echo().result().success();
+});

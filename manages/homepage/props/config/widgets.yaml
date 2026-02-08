@@ -1,0 +1,10 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/info-widgets/
+
+- resources:
+    refresh: 3000
+    cpu: true
+    cputemp: true
+    memory: true
+    network: eth0

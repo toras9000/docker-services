@@ -1,0 +1,9 @@
+#!/usr/bin/env -S dotnet run --file
+#:package Lestaly.General@0.151.0
+using Lestaly;
+using Lestaly.Cx;
+
+return await Paved.ProceedAsync(async () =>
+{
+    await "docker".args(["image", "rm", "my/forgejo-runner"]).result();
+});
